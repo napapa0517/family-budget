@@ -180,7 +180,7 @@
   .c-key { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12px; }
   .c-key li { display: grid; grid-template-columns: 10px 1fr auto auto; gap: 6px; align-items: center; }
   .c-key em { font-style: normal; color: var(--muted); min-width: 56px; text-align: right; }
-  svg.c-line { width: 100%; height: auto; display: block; overflow: visible; }
+  svg.c-line { width: 100%; max-width: 420px; height: auto; display: block; overflow: visible; }
   svg.c-line .grid { stroke: var(--line); stroke-width: 1; }
   svg.c-line .grid.zero { stroke: var(--muted); }
   svg.c-line .ax { fill: var(--muted); font-size: 11px; }
@@ -570,7 +570,9 @@
           '<text class="ax" x="' + (L - 4) + '" y="' + (y(g) + 3) + '" text-anchor="end">' + fmtNum(g) + '</text>';
       }
       var every = Math.ceil(rows.length / 7);
-      rows.forEach(function (r, i) { if (i % every === 0 || i === rows.length - 1) svg += '<text class="ax" x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(r.label) + '</text>'; });
+      var lastI = rows.length - 1;
+      // 마지막 라벨과 너무 가까운 라벨은 건너뜀(겹침 방지)
+      rows.forEach(function (r, i) { if ((i % every === 0 && (lastI - i >= every || i === lastI)) || i === lastI) svg += '<text class="ax" x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(r.label) + '</text>'; });
       series.forEach(function (s, si) {
         var cls = 's' + slotOf(s, si);
         svg += '<polyline class="ln ' + cls + '" points="' + rows.map(function (r, i) { return x(i) + ',' + y(num(r.vals[si])); }).join(' ') + '"/>';
